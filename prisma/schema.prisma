@@ -1,0 +1,132 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ####################################################
+// Manage: Tag, Range
+// ####################################################
+
+model TagManage {
+  // Must
+  id          Int         @id @default(autoincrement())
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  // Basic
+  name        String
+  description String?
+  publish     Boolean     @default(true)
+  uuid        String?
+  // Relations
+  rangeId     Int
+  range       RangeManage @relation(fields: [rangeId], references: [id])
+  assets      Asset[]
+}
+
+model RangeManage {
+  // Must
+  id          Int         @id @default(autoincrement())
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  // Basic
+  name        String
+  description String?
+  publish     Boolean     @default(true)
+  uuid        String?
+  // Relations
+  tags        TagManage[]
+}
+
+// ####################################################
+// Asset Index
+// ####################################################
+
+model Asset {
+  // Must
+  id          Int         @id @default(autoincrement())
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  // Basic
+  name        String
+  description String?
+  author      String?
+  md          String? // ✅
+  publish     Boolean     @default(true)
+  uuid        String?
+  // Relations
+  tags        TagManage[]
+  images      Image[]
+  references  Reference[]
+}
+
+// referenceLink - description?
+model Reference {
+  // Must
+  id            Int      @id @default(autoincrement())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  // Basic
+  referenceLink String
+  description   String?
+  publish       Boolean  @default(true)
+  uuid          String?
+  // Relations
+  img           Image[]
+  asset         Asset[]
+}
+
+// imageLink - (referenceLink - description)[]
+model Image {
+  // Must
+  id        Int         @id @default(autoincrement())
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  // Basic
+  imageLink String
+  name      String?
+  md        String? // ✅
+  publish   Boolean     @default(true)
+  uuid      String?
+  // Relations
+  reference Reference[]
+  asset     Asset[]
+}
+
+// // ####################################################
+// // Amount
+// // ####################################################
+
+// model AmountLog {
+//     // Must
+//     id          Int         @id @default(autoincrement())
+//     createdAt   DateTime    @default(now())
+//     updatedAt   DateTime    @updatedAt
+//     // Basic
+//     name        String
+//     description String?
+//     amount      Float
+//     unit        AmountUnit  @default(RMB)
+//     type        AmountType
+//     // Relations
+//     tags        TagManage[]
+// }
+
+// enum AmountUnit {
+//     RMB
+// }
+
+// enum AmountType {
+//     Income
+//     Expense
+// }
